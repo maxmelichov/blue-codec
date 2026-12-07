@@ -2,6 +2,37 @@
 
 Speech autoencoder that compresses 44.1 kHz audio into a compact 24-dimensional continuous latent representation at ~86 Hz, then reconstructs the waveform.
 
+![Original vs reconstruction spectrograms for three speech clips](docs/demo/demo_spectrograms.png)
+
+*Original (left) and BlueCodec reconstruction (right), 44.1 kHz, three 7 s clips.*
+
+**Listen.** Each clip plays the original, a short pause, then the reconstruction:
+
+<table>
+<tr>
+<td align="center"><video src="https://github.com/maxmelichov/blue-codec/raw/main/docs/demo/sample_a.mp4" controls muted width="320"></video><br><a href="docs/demo/sample_a.mp4">Sample 1</a></td>
+<td align="center"><video src="https://github.com/maxmelichov/blue-codec/raw/main/docs/demo/sample_b.mp4" controls muted width="320"></video><br><a href="docs/demo/sample_b.mp4">Sample 2</a></td>
+<td align="center"><video src="https://github.com/maxmelichov/blue-codec/raw/main/docs/demo/sample_c.mp4" controls muted width="320"></video><br><a href="docs/demo/sample_c.mp4">Sample 3</a></td>
+</tr>
+</table>
+
+Source audio: [LibriTTS-R](https://www.openslr.org/141/) (CC BY 4.0), resampled to 44.1 kHz. Clips are encoded and decoded once with the published checkpoint, with no post-processing.
+
+## Quick start
+
+```bash
+uv add "bluecodec @ git+https://github.com/maxmelichov/blue-codec.git"
+```
+
+```python
+import torchaudio
+from bluecodec import BlueCodec
+codec = BlueCodec.from_pretrained("notmax123/blue-codec")
+audio, sr = torchaudio.load("input.wav"); audio = torchaudio.functional.resample(audio.mean(0, keepdim=True), sr, 44100)
+audio_out = codec.decode(codec.encode(audio))      # [1, L] -> latents [1, 24, L // 512 + 1] -> [1, L]
+torchaudio.save("reconstructed.wav", audio_out.cpu(), 44100)
+```
+
 ## Installation
 
 ```bash
